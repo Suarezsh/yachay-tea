@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YACHAY TEA | Recursos Didácticos para Educación Especial</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <style>
+        /* --- VARIABLES Y ESTILOS BASE --- */
+        :root {
+            --azul-docente: #0066CC;
+            --negro: #000000;
+            --blanco: #FFFFFF;
+            --gris-claro: #f4f7f9;
+            --color-offline: #17a2b8; /* Teal para OFFLINE */
+            --color-ia: #6f42c1; /* Morado para IA/INTERNET */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--gris-claro);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-top: 70px; /* Espacio para el navbar fijo */
+            color: #333; /* Color de texto base */
+        }
+
+        /* --- NAV Y HERO --- */
+        .navbar {
+            background: var(--azul-docente) !important;
+            box-shadow: 0 4px 15px rgba(0,102,204,0.4);
+        }
+        .navbar-brand {
+            color: var(--blanco) !important;
+            font-weight: 800;
+            font-size: 1.6rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        .nav-link { 
+            color: var(--blanco) !important; 
+            font-weight: 500; 
+            transition: all 0.3s;
+            border-radius: 8px; /* Aplicar esto siempre para transición suave */
+            margin: 0 5px;
+        }
+        .nav-link:hover { 
+            background: var(--blanco); 
+            color: var(--azul-docente) !important; 
+        }
+        /* MENÚ DESPLEGABLE SOBRE EL CONTENIDO EN MÓVIL (COMPORTAMIENTO FIXED-TOP DE BOOTSTRAP) */
+        .navbar-collapse {
+            background-color: var(--azul-docente);
+            z-index: 1050; /* Mayor que el contenido principal */
+        }
+
+        .hero-section {
+            padding: 90px 0 70px 0;
+            text-align: center;
+            background: linear-gradient(135deg, var(--azul-docente) 0%, #004d99 100%);
+            color: var(--blanco);
+            margin-bottom: 50px;
+            clip-path: polygon(0 0, 100% 0, 100% 95%, 0 100%);
+        }
+        .hero-section h1 {
+            font-size: 3.2rem;
+            font-weight: 900;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        .hero-section p { font-size: 1.3rem; opacity: 0.9; }
+
+        /* --- INFO CARD (TEA Levels) --- */
+        .info-card {
+            border-radius: 20px;
+            background-color: var(--blanco);
+            padding: 30px;
+            border-left: 8px solid var(--azul-docente);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 60px;
+        }
+        .info-card h2 {
+            font-weight: 700;
+            color: var(--negro);
+        }
+
+        /* --- ESTILOS DE MÓDULOS PRINCIPALES (3 grandes tarjetas) --- */
+        .module-card {
+            min-height: 580px; /* Altura más generosa */
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            transition: all 0.4s;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-color: var(--blanco);
+        }
+        .module-card:hover { transform: translateY(-7px); box-shadow: 0 15px 45px rgba(0,0,0,0.25); }
+
+        .card-header-module {
+            padding: 30px 25px;
+            color: var(--blanco);
+            text-align: center;
+        }
+        .card-header-module i { font-size: 4rem; margin-bottom: 10px; }
+        .card-header-module h4 { font-weight: 700; font-size: 1.8rem; }
+
+        .card-module-body {
+            padding: 25px 30px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            font-size: 1rem;
+        }
+        .card-title-main { 
+            font-weight: 900; 
+            font-size: 1.5rem;
+            margin-bottom: 15px; 
+            border-bottom: 2px solid var(--gris-claro);
+            padding-bottom: 5px;
+        }
+        
+        /* Módulo OFFLINE (1 y 2) */
+        .module-offline .card-header-module {
+            background: linear-gradient(45deg, var(--azul-docente) 0%, var(--color-offline) 100%);
+        }
+        .module-offline .card-title-main { color: var(--azul-docente); }
+        .module-offline .connectivity-tag {
+            color: var(--color-offline); 
+            font-weight: 700;
+        }
+
+        /* Módulo IA (3) */
+        .module-ia { border: 3px solid var(--color-ia); }
+        .module-ia .card-header-module {
+            background: linear-gradient(45deg, var(--color-ia) 0%, #ff6f61 100%);
+        }
+        .module-ia .card-title-main { color: var(--color-ia); }
+        .module-ia .connectivity-tag {
+            color: var(--color-ia); 
+            font-weight: 700;
+        }
+        .ia-warning {
+            border-left: 5px solid var(--color-ia);
+            background-color: #fcefe7; /* Tono suave que combine con el morado/rojo */
+        }
+
+        /* Contenido del Módulo 1 (Sub-módulos) */
+        .sub-link {
+            display: block;
+            text-decoration: none;
+            color: #555; /* Gris oscuro para mayor legibilidad */
+            padding: 8px 0;
+            transition: all 0.2s;
+            font-weight: 500;
+            border-bottom: 1px dashed #eee;
+        }
+        .sub-link:hover { 
+            color: var(--azul-docente); 
+            padding-left: 10px;
+            background-color: #fafafa;
+            border-radius: 5px;
+        }
+        .sub-link i { width: 25px; color: var(--color-offline); }
+
+        /* Botón de acceso IA */
+        .btn-ia-access {
+            background-color: var(--color-ia);
+            border-color: var(--color-ia);
+            transition: all 0.3s;
+        }
+        .btn-ia-access:hover {
+            background-color: #523497;
+            border-color: #523497;
+        }
+
+        /* --- FOOTER --- */
+        .footer {
+            background: var(--negro);
+            color: var(--blanco);
+            padding: 40px 0 20px 0;
+            margin-top: 60px;
+        }
+    </style>
+</head>
+<body>
+    
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="./index.html">
+                <img src="./logo.png" alt="YACHAY TEA Logo" width="30" height="30" class="d-inline-block align-text-top me-2">
+                YACHAY TEA
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="./index.html">
+                            <i class="fas fa-home me-1"></i>Inicio
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#modulos">
+                            <i class="fas fa-th-large me-1"></i>Módulos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./ia/index.html">
+                            <i class="fas fa-robot me-1"></i>Asistente IA
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero-section">
+        <div class="container">
+            <h1><i class="fas fa-hands-helping me-3"></i>YACHAY TEA: Plataforma de Inclusión Digital Educativa</h1>
+            <p>Impulsamos el desarrollo integral con <strong>recursos didácticos adaptados</strong> y <strong>actividades interactivas</strong> para el Trastorno del Espectro Autista (TEA).</p>
+        </div>
+    </section>
+
+    <main class="container flex-grow-1">
+
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="info-card shadow-lg">
+                    <h2 class="text-center mb-4"><i class="fas fa-user-friends me-2"></i>La Clasificación del Trastorno del Espectro Autista</h2>
+                    <p class="lead text-muted">
+                        El TEA es una condición del neurodesarrollo que implica desafíos en la <strong>comunicación social, interacción</strong> y patrones de <strong>conductas restringidas o repetitivas</strong> (según el DSM-5). Nuestros módulos están diseñados para adaptarse a los diferentes niveles de apoyo necesarios.
+                    </p>
+                    <hr>
+                    <div class="row text-center small text-muted">
+                        <div class="col-md-4 mb-3">
+                            <h5 class="text-secondary"><i class="fas fa-check me-2"></i><span class="fw-bold">Nivel 1: Requiere Apoyo</span></h5>
+                            <p>Dificultad notoria para iniciar interacciones sociales; la inflexibilidad de la conducta causa interferencia significativa.</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <h5 class="text-secondary"><i class="fas fa-users me-2"></i><span class="fw-bold">Nivel 2: Apoyo Sustancial</span></h5>
+                            <p>Dificultades de comunicación social evidentes; las conductas restringidas son obvias e interfieren en varios contextos.</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <h5 class="text-secondary"><i class="fas fa-shield-alt me-2"></i><span class="fw-bold">Nivel 3: Apoyo Muy Sustancial</span></h5>
+                            <p>Déficits graves en habilidades de comunicación verbal y no verbal, y una gran inflexibilidad de conducta.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <section id="modulos" class="row g-4 justify-content-center">
+            
+            <div class="col-12 col-lg-4 col-md-6 d-flex">
+                <div class="card module-card module-offline flex-fill">
+                    <div class="card-header-module">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <h4 class="text-white">Módulo 1: Aprendizaje Cognitivo</h4>
+                    </div>
+                    <div class="card-module-body">
+                        <h3 class="card-title-main">Actividades Interactivas <span class="text-success">(5 Áreas Clave)</span></h3>
+                        <p class="connectivity-tag"><i class="fas fa-laptop-house me-1"></i> FUNCIONAMIENTO COMPLETO <span class="fw-bold">SIN CONEXIÓN</span></p>
+                        <p class="card-text text-muted">
+                            Este es el módulo principal de YachayTEA. Contiene más de <strong> ejercicios interactivos y fichas digitales</strong> diseñados para estimular el desarrollo de habilidades esenciales, sin depender de la conectividad a internet.
+                        </p>
+                        <div class="mt-auto pt-3">
+                            <p class="fw-bold mb-2" style="color: var(--azul-docente);">Explora las 5 áreas de desarrollo (Contenidos Anteriores, Ordenados):</p>
+                            <a href="./motricidad/index.html" class="sub-link"><i class="fas fa-hand-scissors me-1"></i> <strong>Motricidad Fina</strong>: Trazos, recortes y coordinación ojo-mano.</a>
+                            <a href="./atencion/index.html" class="sub-link"><i class="fas fa-search me-1"></i> <strong>Atención y Concentración</strong>: Laberintos, diferencias y foco sostenido.</a>
+                            <a href="./vocabulario/index.html" class="sub-link"><i class="fas fa-language me-1"></i> <strong>Vocabulario</strong>: Nombramiento, los sentidos y emociones básicas.</a>
+                            <a href="./index.html" class="sub-link"><i class="fas fa-cogs me-1"></i> <strong>Razonamiento Lógico</strong>: Conteo, series y relaciones simples.</a>
+                            <a href="./index.html" class="sub-link"><i class="fas fa-pencil-alt me-1"></i> <strong>Lectoescritura</strong>: Reconocimiento de letras y conciencia silábica.</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-12 col-lg-4 col-md-6 d-flex">
+                <div class="card module-card module-offline flex-fill">
+                    <div class="card-header-module" style="background: linear-gradient(45deg, #20c997 0%, #17a2b8 100%);">
+                        <i class="fas fa-file-pdf"></i>
+                        <h4 class="text-white">Módulo 2: Material de Apoyo</h4>
+                    </div>
+                    <div class="card-module-body">
+                        <h3 class="card-title-main">Recursos Imprimibles y Guías para el Docente</h3>
+                        <p class="connectivity-tag" style="color: #20c997;"><i class="fas fa-print me-1"></i> ACCESO Y DESCARGA <span class="fw-bold">SIN CONEXIÓN</span></p>
+                        <p class="card-text text-muted">
+                            Este módulo está pensado para complementar el trabajo digital con material concreto. Aquí encontrarás la versión imprimible de muchas actividades, listas para usar en el aula.
+                        </p>
+                        <p class="card-text text-muted">
+                            Además, incluye una <strong>biblioteca de pictogramas</strong> listos para ser utilizados como apoyo visual para rutinas y normas de conducta, una herramienta esencial para la anticipación y la flexibilidad en el TEA.
+                        </p>
+                        <div class="mt-auto pt-3">
+                            <a href="#" class="btn btn-outline-info w-100 mt-2"><i class="fas fa-download me-1"></i> Descargar Fichas de Trabajo</a>
+                            <a href="#" class="btn btn-outline-info w-100 mt-2"><i class="fas fa-images me-1"></i> Ver Biblioteca de Pictogramas</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-4 col-md-6 d-flex">
+                <div class="card module-card module-ia flex-fill">
+                    <div class="card-header-module">
+                        <i class="fas fa-robot"></i>
+                        <h4 class="text-white">Módulo 3: Asistente IA</h4>
+                    </div>
+                    <div class="card-module-body">
+                        <h3 class="card-title-main">Generación Dinámica de Contenido con IA</h3>
+                        <p class="connectivity-tag"><i class="fas fa-globe me-1"></i> <span class="fw-bold">REQUIERE CONEXIÓN A INTERNET</span></p>
+                        <p class="card-text text-muted">
+                            El <strong>Asistente IA</strong> ofrece una capa de personalización avanzada. Permite generar cuentos cortos, diálogos adaptados, o resolver dudas pedagógicas complejas en tiempo real. Actúa como un compañero de apoyo tanto para el estudiante como para el docente.
+                        </p>
+                        <div class="alert ia-warning p-3 mt-4 small text-dark">
+                            <i class="fas fa-exclamation-triangle me-2"></i> <strong>Aviso de Conectividad</strong>: Para garantizar la funcionalidad completa y la potencia de la Inteligencia Artificial, el uso de este módulo <strong>es dependiente de internet</strong>. Una vez generado, el contenido esencial puede ser almacenado.
+                        </div>
+                        <div class="mt-auto pt-3">
+                            <a href="./ia/index.html" class="btn btn-block w-100 mt-2 text-white btn-ia-access">
+                                <i class="fas fa-magic me-1"></i> Acceder al Asistente de IA
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container text-center">
+            <div class="footer-text">
+                <p><i class="fas fa-graduation-cap me-2"></i>YACHAY TEA. Plataforma desarrollada para la educación especial.</p>
+                <p class="mb-0 small"><i class="fas fa-satellite-dish me-2"></i>Nuestro enfoque: máxima accesibilidad y funcionalidad en entornos sin conectividad.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

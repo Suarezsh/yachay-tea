@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juegos de Atención y Concentración | YACHAY TEA</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <style>
+        /* --- VARIABLES Y ESTILOS BASE --- */
+        :root {
+            --azul-docente: #0066CC;
+            --negro: #000000;
+            --blanco: #FFFFFF;
+            --gris-claro: #f4f7f9;
+            --verde-claro: #D4EDDA;
+            --naranja-atencion: #FF9900; /* Color de énfasis para Atención */
+            --color-exito: #28a745;
+            --color-error: #dc3545;
+            --color-fondo: #f0f8ff; 
+            --color-ia: #4a0072; /* Morado Oscuro para la IA */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--gris-claro);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-top: 70px; 
+        }
+
+        /* Estilos de encabezado y pie de página */
+        .navbar { 
+            background: var(--azul-docente) !important; 
+            box-shadow: 0 0 15px rgba(0,102,204,0.3); 
+        }
+        .navbar-brand, .nav-link { 
+            color: var(--blanco) !important; 
+            font-weight: 700; 
+        }
+        .game-header { 
+            background: linear-gradient(90deg, #bbdff8 0%, var(--blanco) 100%);
+            padding: 30px 0;
+            text-align: center;
+            border-bottom: 3px solid var(--naranja-atencion);
+            margin-bottom: 30px;
+        }
+        .game-header h1 { 
+            color: var(--naranja-atencion); 
+            font-weight: 800; 
+        }
+        .game-container {
+            background-color: var(--blanco);
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            padding: 40px;
+            margin-bottom: 50px;
+            flex-grow: 1;
+        }
+        .footer { 
+            background: var(--negro); 
+            color: var(--blanco); 
+            padding: 40px 0 20px 0; 
+            margin-top: auto; 
+        }
+
+        /* Indicador de Conexión */
+        .status-indicator {
+            position: absolute;
+            top: 50%;
+            right: 15px;
+            transform: translateY(-50%);
+            font-size: 0.9rem;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: 700;
+            z-index: 1060; 
+        }
+        .status-indicator.online { background-color: #28a745; color: var(--blanco); }
+        .status-indicator.offline { background-color: #dc3545; color: var(--blanco); }
+
+        /* --- MENÚ DE NIVELES (HOME) --- */
+        .level-card {
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid var(--naranja-atencion);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            background-color: var(--color-fondo);
+        }
+        .level-card:hover:not(.locked) { 
+            transform: translateY(-5px); 
+            box-shadow: 0 10px 20px rgba(255,153,0,0.4); 
+        }
+        .level-card.locked { 
+            background-color: #e0e0e0; 
+            border-color: #999; 
+            color: #999; 
+            cursor: not-allowed; 
+            opacity: 0.6; 
+        }
+        .level-card.completed { 
+            border-color: var(--color-exito); 
+            background-color: var(--verde-claro); 
+        }
+        .level-card h3 { 
+            font-weight: 700; 
+            color: var(--naranja-atencion); 
+        }
+        
+        /* --- ESTILOS DE JUEGO GENERALES --- */
+        .game-area { 
+            min-height: 400px; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .btn-game-control {
+            background: var(--azul-docente); 
+            color: var(--blanco); 
+            border: none; 
+            padding: 10px 30px;
+            border-radius: 50px; 
+            font-weight: 600; 
+            transition: all 0.3s; 
+            margin: 10px; 
+        }
+        .btn-game-control:hover { 
+            background: var(--negro); 
+            transform: scale(1.05); 
+        }
+        
+        /* --- ESTILOS ESPECÍFICOS DE NIVELES --- */
+        
+        /* Nivel 1: Diferencias */
+        #level-1-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            max-width: 400px;
+            margin: 20px auto;
+        }
+        .grid-item {
+            font-size: 3rem;
+            cursor: pointer;
+            padding: 15px;
+            border-radius: 10px;
+            transition: background-color 0.2s, transform 0.1s;
+            background-color: var(--gris-claro);
+        }
+        .grid-item:hover {
+            transform: scale(1.05);
+            background-color: #e0e0e0;
+        }
+        .grid-item.correct {
+            border: 4px solid var(--color-exito);
+            pointer-events: none;
+        }
+        .grid-item.incorrect {
+            background-color: var(--color-error);
+            color: var(--blanco);
+            pointer-events: none;
+        }
+        
+        /* Nivel 2: Buscaletras */
+        #level-2-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr); /* Grilla de 10x5 */
+            gap: 2px;
+            max-width: 600px;
+            margin: 20px auto;
+            border: 2px solid #ccc;
+            padding: 5px;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .letter-item {
+            font-size: 1.2rem;
+            font-weight: bold;
+            line-height: 1;
+            padding: 8px 5px;
+            cursor: pointer;
+            transition: background-color 0.1s;
+            border-radius: 3px;
+        }
+        .letter-item.target {
+            color: var(--azul-docente); /* El target se resalta ligeramente */
+        }
+        .letter-item.found {
+            background-color: var(--color-exito);
+            color: var(--blanco);
+            pointer-events: none;
+        }
+        
+        /* Nivel 3: Secuencia de Manos (Simon Says) */
+        #level-3-game {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            max-width: 400px;
+            margin: 40px auto;
+        }
+        .sequence-button {
+            width: 150px;
+            height: 150px;
+            border-radius: 10px;
+            border: 5px solid rgba(0,0,0,0.2);
+            opacity: 0.6;
+            transition: opacity 0.2s, transform 0.1s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+        .sequence-button:not(.active):hover {
+            opacity: 0.8;
+            transform: scale(1.02);
+        }
+        .sequence-button.active {
+            opacity: 1;
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255,255,255,0.8);
+            border-color: var(--blanco);
+        }
+        #btn-red { background-color: #dc3545; }
+        #btn-blue { background-color: #007bff; }
+        #btn-green { background-color: #28a745; }
+        #btn-yellow { background-color: #ffc107; }
+
+        .feedback-message {
+            font-size: 1.5rem; 
+            font-weight: 800; 
+            padding: 15px; 
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 15px; 
+            box-shadow: 0 0 15px rgba(0,0,0,0.3); 
+            display: none; 
+            z-index: 50;
+            margin-top: 20px;
+        }
+        
+        /* --- ESTILOS DE IA --- */
+        #ai-analysis-screen { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(255, 255, 255, 0.98);
+            display: none; flex-direction: column; justify-content: center; 
+            align-items: center; z-index: 100; text-align: center; padding: 20px;
+        }
+        #ai-loading-message {
+            font-size: 2rem; font-weight: 700; color: var(--color-ia);
+        }
+        #ai-result-content {
+            border: 2px solid var(--color-ia); padding: 20px; border-radius: 15px;
+            background: #fdfcff; max-width: 800px; width: 100%; margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); text-align: left;
+            overflow-y: auto; max-height: 70vh;
+        }
+        .ai-status-dot { animation: blink 1.5s infinite; }
+        @keyframes blink { 
+            0% { opacity: 1; } 
+            50% { opacity: 0.3; } 
+            100% { opacity: 1; } 
+        }
+        /* Ajuste Responsive */
+        @media (max-width: 576px) {
+            #level-1-grid { grid-template-columns: repeat(3, 1fr); }
+            #level-2-grid { grid-template-columns: repeat(5, 1fr); }
+            #level-3-game { gap: 10px; }
+            .sequence-button { width: 120px; height: 120px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="../index.html">
+                <i class="fas fa-brain me-2"></i> YACHAY TEA
+            </a>
+            
+            <span id="connection-status" class="status-indicator">
+                <i class="fas fa-sync-alt fa-spin me-1"></i> Cargando...
+            </span>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html">
+                            <i class="fas fa-home me-1"></i>Módulo Principal
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showScreen('home-screen')">
+                            <i class="fas fa-list me-1"></i>Menú de Niveles
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="game-header">
+        <div class="container">
+            <h1 id="screen-title"><i class="fas fa-head-side-mask me-2"></i>Atención y Concentración</h1>
+            <p class="lead text-dark mt-2" id="screen-subtitle">Selecciona un nivel para comenzar.</p>
+        </div>
+    </div>
+
+    <main class="container game-container text-center">
+        
+        <div id="home-screen" class="screen">
+            <div class="row justify-content-center">
+                
+                <div class="col-12 col-md-8">
+                    <div id="level-1-card" class="level-card" onclick="startLevel(1)">
+                        <h3>Nivel 1: <i class="fas fa-search me-2"></i> Atención Selectiva (Diferencias)</h3>
+                        <p>Encuentra el ícono que no pertenece al grupo. Mide la <strong>discriminación visual rápida</strong>.</p>
+                        <p class="mb-0 small text-success">
+                            Mejor tiempo: <strong id="best-time-1">--:--</strong>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="col-12 col-md-8">
+                    <div id="level-2-card" class="level-card locked" onclick="startLevel(2)">
+                        <h3>Nivel 2: <i class="fas fa-table me-2"></i> Atención Sostenida (Busca el Símbolo)</h3>
+                        <p>Busca y selecciona un número específico en una gran cuadrícula. Desarrolla la <strong>atención sostenida</strong> y el escaneo.</p>
+                        <p class="mb-0 small text-success">
+                            Mejor tiempo: <strong id="best-time-2">--:--</strong>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="col-12 col-md-8">
+                    <div id="level-3-card" class="level-card locked" onclick="startLevel(3)">
+                        <h3>Nivel 3: <i class="fas fa-hand-paper me-2"></i> Control Inhibitorio (Secuencia)</h3>
+                        <p>Repite una secuencia de colores que se alarga. Requiere <strong>memoria de trabajo</strong> y control de respuesta. ¡Tienes 3 oportunidades!</p>
+                        <p class="mb-0 small text-success">
+                            Mejor tiempo: <strong id="best-time-3">--:--</strong>
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+            <hr>
+            <p class="small text-muted">Juega y desbloquea los siguientes niveles.</p>
+        </div>
+        
+        <div id="game-screen" class="screen" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 id="current-level-title" class="text-start" style="color: var(--naranja-atencion);"></h4>
+                <div class="text-end">
+                    <p class="mb-0 small">Tiempo:</p>
+                    <h3 class="mb-0 text-danger" id="timer">00:00</h3>
+                </div>
+            </div>
+
+            <div id="game-content" class="game-area">
+            </div>
+
+            <div id="game-error-message" class="feedback-message text-danger">
+                <i class="fas fa-exclamation-triangle me-2"></i> ¡Error! Intenta de nuevo.
+            </div>
+            
+            <div id="game-feedback" class="game-feedback mt-5" style="display: none;">
+                <p id="feedback-message-text" class="h3 text-success">¡Completado!</p>
+                <p id="time-message" class="h4 text-primary"></p>
+                <div id="feedback-buttons">
+                    <button class="btn btn-game-control" id="next-action-button" onclick="nextAction()">
+                        <i class="fas fa-forward me-2"></i> <span id="next-action-text">Siguiente Nivel</span>
+                    </button>
+                    <button class="btn btn-game-control" onclick="restartGame()">
+                        <i class="fas fa-redo-alt me-2"></i> Jugar de Nuevo este Nivel
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="ai-analysis-screen" class="screen" style="display: none;">
+            <div id="ai-loading-state">
+                <p id="ai-loading-message" class="mb-4">
+                    <i class="fas fa-robot ai-status-dot me-2"></i> Espere que la IA está haciendo cálculos...
+                </p>
+                <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
+                <p class="mt-3 text-muted">Analizando tu desempeño en los 3 niveles.</p>
+            </div>
+            
+            <div id="ai-result-state" style="display: none;">
+                <h2 class="text-start" style="color: var(--color-ia);"><i class="fas fa-brain me-2"></i> Análisis Global de la IA</h2>
+                <div id="ai-result-content" class="h5">
+                    </div>
+                
+                <p class="h4 text-success mt-4">¿Deseas intentarlo de nuevo?</p>
+                
+                <button class="btn btn-game-control" onclick="aiPostRestart()">
+                    <i class="fas fa-redo-alt me-2"></i> Reiniciar los 3 Niveles
+                </button>
+                <button class="btn btn-game-control" onclick="showScreen('home-screen')">
+                    <i class="fas fa-list me-2"></i> Menú Principal
+                </button>
+            </div>
+        </div>
+        
+    </main>
+
+    <footer class="footer">
+        <div class="container text-center">
+            <div class="footer-text">
+                <p><i class="fas fa-graduation-cap me-2"></i>YACHAY TEA. Plataforma desarrollada para la educación especial.</p>
+                <p class="mb-0 small"><i class="fas fa-satellite-dish me-2"></i>Diseñado para la navegación completamente sin conexión a internet.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // --- CONFIGURACIÓN DE IA ---
+        const GEMINI_API_KEY = 'AIzaSyDCX3ll3Tethn62A1RRAW-POqKAnMLgaqQ'; 
+        const MODEL = 'gemini-2.5-flash';
+        
+        // --- CONFIGURACIÓN GLOBAL DE JUEGO ---
+        const AVAILABLE_ICONS = [
+            { id: 'star', icon: 'fas fa-star', color: '#FFD700' },
+            { id: 'heart', icon: 'fas fa-heart', color: '#FF6347' },
+            { id: 'circle', icon: 'fas fa-circle', color: '#00BFFF' },
+            { id: 'square', icon: 'fas fa-square', color: '#32CD32' }
+        ];
+        const NUM_LEVELS = 3;
+        const MAX_ATTEMPTS = 3; // Máximo de oportunidades para Nivel 3 (Secuencia)
+
+        let currentLevel = 0;
+        let startTime = 0;
+        let timerInterval = null;
+        let gameActive = false; 
+        let level3Attempts = 0; // Conteo de intentos realizados para el Nivel 3 en la ejecución actual.
+        let level3Sequence = [];
+        let level3UserSequence = [];
+        let level3ErrorCount = 0; // Errores DENTRO de los intentos fallidos del Nivel 3.
+        
+        // Almacena los resultados del intento actual 
+        let currentRunTimes = {
+            1: { time: 0, errors: 0, outcome: '' },
+            2: { time: 0, errors: 0, outcome: '' },
+            3: { time: 0, errors: 0, outcome: '', attempts_taken: 0 } // Nuevo campo attempts_taken
+        };
+
+        // --- GESTIÓN DE CONEXIÓN Y OFFLINE ---
+        const statusElement = document.getElementById('connection-status');
+        function updateConnectionStatus() {
+            if (navigator.onLine) {
+                statusElement.classList.remove('offline');
+                statusElement.classList.add('online');
+                statusElement.innerHTML = '<i class="fas fa-wifi me-1"></i> ONLINE';
+            } else {
+                statusElement.classList.remove('online');
+                statusElement.classList.add('offline');
+                statusElement.innerHTML = '<i class="fas fa-ban me-1"></i> OFFLINE';
+            }
+        }
+        updateConnectionStatus();
+        window.addEventListener('online', updateConnectionStatus);
+        window.addEventListener('offline', updateConnectionStatus);
+
+
+        // --- FUNCIONES DE UTILIDAD Y TIEMPO ---
+
+        function formatTime(ms) {
+            if (ms === 0) return "--:--";
+            const totalSeconds = Math.floor(ms / 1000);
+            const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+            const seconds = String(totalSeconds % 60).padStart(2, '0');
+            return `${minutes}:${seconds}`;
+        }
+        
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // --- GESTIÓN DE LOCALSTORAGE Y TIEMPOS ---
+
+        function loadBestTimes() {
+            for (let i = 1; i <= NUM_LEVELS; i++) {
+                const bestTime = localStorage.getItem(`attBestTimeLevel${i}`) || 0;
+                document.getElementById(`best-time-${i}`).textContent = formatTime(parseInt(bestTime));
+            }
+        }
+
+        function saveBestTime(level, newTimeMs) {
+            const currentBest = parseInt(localStorage.getItem(`attBestTimeLevel${level}`) || 0);
+            
+            if (currentBest === 0 || newTimeMs < currentBest) {
+                localStorage.setItem(`attBestTimeLevel${level}`, newTimeMs);
+                document.getElementById(`best-time-${level}`).textContent = formatTime(newTimeMs);
+                return true;
+            }
+            return false;
+        }
+
+        function updateLevelAccess() {
+            const level2Unlocked = localStorage.getItem('attBestTimeLevel1');
+            const level3Unlocked = localStorage.getItem('attBestTimeLevel2');
+            
+            document.getElementById('level-2-card').classList[level2Unlocked ? 'remove' : 'add']('locked');
+            document.getElementById('level-3-card').classList[level3Unlocked ? 'remove' : 'add']('locked');
+            
+            for (let i = 1; i <= NUM_LEVELS; i++) {
+                 const card = document.getElementById(`level-${i}-card`);
+                 card.classList[localStorage.getItem(`attBestTimeLevel${i}`) ? 'add' : 'remove']('completed');
+            }
+        }
+
+        // --- GESTIÓN DE PANTALLAS Y NIVELES ---
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.style.display = 'none';
+            });
+            
+            if (screenId === 'home-screen') {
+                document.getElementById('home-screen').style.display = 'block'; 
+                document.getElementById('screen-title').innerHTML = '<i class="fas fa-head-side-mask me-2"></i>Atención y Concentración';
+                document.getElementById('screen-subtitle').textContent = 'Selecciona un nivel para comenzar.';
+                stopTimer();
+                updateLevelAccess();
+                currentLevel = 0; 
+                level3Attempts = 0; 
+                gameActive = false;
+            } else if (screenId === 'game-screen') {
+                 document.getElementById('game-screen').style.display = 'block';
+            } else if (screenId === 'ai-analysis-screen') {
+                document.getElementById('ai-analysis-screen').style.display = 'flex';
+            }
+        }
+
+        function startTimer() {
+            startTime = Date.now();
+            stopTimer(); 
+            timerInterval = setInterval(() => {
+                const elapsed = Date.now() - startTime;
+                document.getElementById('timer').textContent = formatTime(elapsed);
+            }, 1000);
+            gameActive = true;
+        }
+
+        function stopTimer() {
+            const timeElapsed = timerInterval ? Date.now() - startTime : 0;
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            gameActive = false;
+            return timeElapsed;
+        }
+        
+        function nextAction() {
+            document.getElementById('game-feedback').style.display = 'none';
+            if (currentLevel < NUM_LEVELS) {
+                startLevel(currentLevel + 1); 
+            } else {
+                callAIFinalAnalysis();
+            }
+        }
+
+        function startLevel(level) {
+            if (level > 1 && !localStorage.getItem(`attBestTimeLevel${level - 1}`)) {
+                alert('¡Debes completar el nivel anterior para desbloquear este juego!');
+                showScreen('home-screen'); 
+                return;
+            }
+
+            if (level === 1 && currentLevel !== 1) {
+                // Reiniciar el objeto de tiempos solo si comenzamos desde L1
+                currentRunTimes = { 1: { time: 0, errors: 0, outcome: '' }, 2: { time: 0, errors: 0, outcome: '' }, 3: { time: 0, errors: 0, outcome: '', attempts_taken: 0 } };
+                level3Attempts = 0; 
+            }
+
+            currentLevel = level;
+            showScreen('game-screen');
+            document.getElementById('game-feedback').style.display = 'none';
+            document.getElementById('game-error-message').style.display = 'none';
+            
+            document.querySelector('#game-feedback button[onclick="restartGame()"]').style.display = 'inline-block';
+            document.getElementById('next-action-text').textContent = (currentLevel < NUM_LEVELS) ? 'Siguiente Nivel' : 'Finalizar y Analizar con IA';
+            document.getElementById('next-action-button').onclick = nextAction;
+            document.getElementById('next-action-button').classList.remove('btn-danger'); 
+
+            const gameContent = document.getElementById('game-content');
+            gameContent.innerHTML = '';
+            
+            if (currentLevel === 1) {
+                document.getElementById('current-level-title').textContent = 'Nivel 1: Atención Selectiva (Diferencias)';
+                document.getElementById('screen-subtitle').textContent = 'Haz clic en el ícono diferente.';
+                generateLevel1Differences(gameContent); 
+            } else if (currentLevel === 2) {
+                document.getElementById('current-level-title').textContent = 'Nivel 2: Atención Sostenida (Busca el Símbolo)';
+                document.getElementById('screen-subtitle').textContent = 'Encuentra y haz clic en todos los números "7".';
+                generateLevel2Buscaletras(gameContent); 
+            } else if (currentLevel === 3) {
+                level3Attempts = (level3Attempts === 0 || level3Attempts >= MAX_ATTEMPTS) ? 1 : level3Attempts;
+                level3ErrorCount = 0; 
+                
+                document.getElementById('current-level-title').textContent = `Nivel 3: Control Inhibitorio (Intento ${level3Attempts} de ${MAX_ATTEMPTS})`;
+                document.getElementById('screen-subtitle').textContent = 'Observa la secuencia y repítela.';
+                generateLevel3Secuencia(gameContent);
+            }
+        }
+
+        function restartGame() {
+            // Resetear el botón de feedback si se presiona "Jugar de Nuevo"
+            document.getElementById('next-action-button').classList.remove('btn-danger');
+            document.getElementById('next-action-text').textContent = (currentLevel < NUM_LEVELS) ? 'Siguiente Nivel' : 'Finalizar y Analizar con IA';
+            document.getElementById('next-action-button').onclick = nextAction;
+            document.querySelector('#game-feedback button[onclick="restartGame()"]').style.display = 'inline-block';
+
+            if(currentLevel === 3) {
+                 // Si es L3, la lógica de intentos ya ajustó level3Attempts. Solo reiniciamos el juego.
+                 level3ErrorCount = 0; 
+            } 
+
+            startLevel(currentLevel);
+        }
+
+        function aiPostRestart() {
+            currentRunTimes = { 1: { time: 0, errors: 0, outcome: '' }, 2: { time: 0, errors: 0, outcome: '' }, 3: { time: 0, errors: 0, outcome: '', attempts_taken: 0 } };
+            level3Attempts = 0; 
+            startLevel(1);
+        }
+        
+        // --- LÓGICA DE NIVELES ---
+
+        // Nivel 1: Diferencias (Atención Selectiva)
+        function generateLevel1Differences(gameContent) {
+            gameContent.innerHTML = '<div id="level-1-grid"></div>';
+            const grid = document.getElementById('level-1-grid');
+            const icons = shuffleArray([...AVAILABLE_ICONS]);
+            const correctIcon = icons[0];
+            const decoyIcon = icons[1];
+            
+            const numItems = 12;
+            let correctIndex = Math.floor(Math.random() * numItems);
+
+            for (let i = 0; i < numItems; i++) {
+                const item = document.createElement('div');
+                item.className = 'grid-item';
+                
+                if (i === correctIndex) {
+                    item.innerHTML = `<i class="${correctIcon.icon}" style="color: ${correctIcon.color};"></i>`;
+                    item.dataset.isCorrect = 'true';
+                } else {
+                    item.innerHTML = `<i class="${decoyIcon.icon}" style="color: ${decoyIcon.color};"></i>`;
+                    item.dataset.isCorrect = 'false';
+                }
+                
+                item.onclick = handleLevel1Click;
+                grid.appendChild(item);
+            }
+            startTimer();
+        }
+        
+        function handleLevel1Click(e) {
+            if (!gameActive) return;
+            const item = e.currentTarget;
+            if (item.dataset.isCorrect === 'true') {
+                const totalTime = stopTimer();
+                currentRunTimes[1].time = totalTime;
+                currentRunTimes[1].outcome = "Completado correctamente.";
+                saveBestTime(1, totalTime);
+                item.classList.add('correct');
+                checkGameEnd();
+            } else {
+                 item.classList.add('incorrect');
+                 item.onclick = null; // No permitir más clics en el erróneo
+                 currentRunTimes[1].errors += 1;
+                 
+                 // Mostrar error temporal
+                 const errorMessage = document.getElementById('game-error-message');
+                 errorMessage.innerHTML = `<i class="fas fa-times-circle me-2"></i> ¡No es ese! Intenta de nuevo.`;
+                 errorMessage.style.display = 'block';
+                 setTimeout(() => { errorMessage.style.display = 'none'; }, 1000);
+            }
+        }
+        
+        // Nivel 2: Buscaletras (Atención Sostenida)
+        function generateLevel2Buscaletras(gameContent) {
+            gameContent.innerHTML = `
+                <p class="h5 mb-3">Símbolo a encontrar: <strong class="text-danger" id="target-symbol">7</strong></p>
+                <div id="level-2-grid"></div>
+                <p class="mt-3">Encontrados: <strong id="found-count">0</strong> de <strong id="total-targets"></strong></p>
+            `;
+            const grid = document.getElementById('level-2-grid');
+            const targetSymbol = '7';
+            const distractingSymbols = ['6', '8', '3', '9', '5', '4', '2', '1', '0'];
+            const numItems = 50; // 10x5 grid
+            const targetCount = 10;
+            
+            document.getElementById('total-targets').textContent = targetCount;
+
+            const symbols = [];
+            // Inicializar con distractores
+            for (let i = 0; i < numItems; i++) {
+                symbols.push(distractingSymbols[Math.floor(Math.random() * distractingSymbols.length)]);
+            }
+            
+            // Inyectar targets en posiciones aleatorias
+            const indices = shuffleArray(Array.from({ length: numItems }, (_, i) => i)).slice(0, targetCount);
+            indices.forEach(i => symbols[i] = targetSymbol);
+
+            symbols.forEach((symbol, index) => {
+                const item = document.createElement('div');
+                item.className = 'letter-item';
+                item.textContent = symbol;
+                item.dataset.index = index;
+                if (symbol === targetSymbol) {
+                    item.dataset.isTarget = 'true';
+                } else {
+                    item.dataset.isTarget = 'false';
+                }
+                item.onclick = handleLevel2Click;
+                grid.appendChild(item);
+            });
+            
+            // Store reference for game logic
+            window.level2State = { targetCount: targetCount, currentFound: 0 };
+            startTimer();
+        }
+        
+        function handleLevel2Click(e) {
+            if (!gameActive) return;
+            const item = e.currentTarget;
+            if (item.dataset.isTarget === 'true') {
+                item.classList.add('found');
+                item.classList.remove('target');
+                window.level2State.currentFound++;
+                document.getElementById('found-count').textContent = window.level2State.currentFound;
+
+                if (window.level2State.currentFound === window.level2State.targetCount) {
+                    const totalTime = stopTimer();
+                    currentRunTimes[2].time = totalTime;
+                    currentRunTimes[2].outcome = "Completado correctamente.";
+                    saveBestTime(2, totalTime);
+                    checkGameEnd();
+                }
+            } else {
+                 currentRunTimes[2].errors += 1;
+                 item.style.backgroundColor = 'var(--color-error)';
+                 item.style.color = 'var(--blanco)';
+                 
+                 // Mostrar error temporal
+                 const errorMessage = document.getElementById('game-error-message');
+                 errorMessage.innerHTML = `<i class="fas fa-times-circle me-2"></i> ¡Error de Detección! Errores: ${currentRunTimes[2].errors}`;
+                 errorMessage.style.display = 'block';
+
+                 setTimeout(() => {
+                     item.style.backgroundColor = '';
+                     item.style.color = '';
+                     errorMessage.style.display = 'none';
+                 }, 300);
+            }
+        }
+        
+        // Nivel 3: Secuencia de Manos (Memoria de Trabajo / Control Inhibitorio)
+        function generateLevel3Secuencia(gameContent) {
+            gameContent.innerHTML = `
+                <p class="h5 mb-3 text-danger" id="l3-status">Cargando...</p>
+                <div id="level-3-game">
+                    <div id="btn-red" class="sequence-button" data-color="red"></div>
+                    <div id="btn-blue" class="sequence-button" data-color="blue"></div>
+                    <div id="btn-green" class="sequence-button" data-color="green"></div>
+                    <div id="btn-yellow" class="sequence-button" data-color="yellow"></div>
+                </div>
+            `;
+            
+            level3Sequence = [];
+            level3UserSequence = [];
+            deactivateButtons(); // Asegurar que los botones estén deshabilitados
+
+            const sequenceLength = 4 + (level3Attempts * 1); // La secuencia crece en cada intento
+            const colors = ['red', 'blue', 'green', 'yellow'];
+            for (let i = 0; i < sequenceLength; i++) {
+                level3Sequence.push(colors[Math.floor(Math.random() * colors.length)]);
+            }
+
+            document.getElementById('l3-status').textContent = `Observa la secuencia de ${sequenceLength} pasos...`;
+            
+            // Iniciar la reproducción de la secuencia después de un breve delay
+            setTimeout(() => {
+                playSequence(0);
+            }, 1500);
+        }
+        
+        function playSequence(index) {
+            if (index >= level3Sequence.length) {
+                document.getElementById('l3-status').textContent = "¡Tu turno! Repite la secuencia ahora.";
+                startTimer();
+                activateButtons();
+                return;
+            }
+            
+            const color = level3Sequence[index];
+            const button = document.querySelector(`[data-color="${color}"]`);
+            
+            // Efecto visual de flash
+            button.classList.add('active');
+            
+            setTimeout(() => {
+                button.classList.remove('active');
+                setTimeout(() => {
+                    playSequence(index + 1);
+                }, 400); // Pequeño delay entre flashes
+            }, 600); // Duración del flash
+        }
+        
+        function activateButtons() {
+            const buttons = document.querySelectorAll('.sequence-button');
+            buttons.forEach(btn => btn.onclick = handleLevel3Click);
+        }
+
+        function deactivateButtons() {
+            const buttons = document.querySelectorAll('.sequence-button');
+            buttons.forEach(btn => btn.onclick = null);
+        }
+
+        function handleLevel3Click(e) {
+            if (!gameActive) return;
+            
+            const color = e.currentTarget.dataset.color;
+            level3UserSequence.push(color);
+            
+            // Efecto visual de click
+            e.currentTarget.classList.add('active');
+            setTimeout(() => e.currentTarget.classList.remove('active'), 150);
+
+            const userIndex = level3UserSequence.length - 1;
+            
+            // 1. Verificar si el color es correcto
+            if (level3UserSequence[userIndex] !== level3Sequence[userIndex]) {
+                level3ErrorCount++;
+                deactivateButtons();
+                handleLevel3Failure();
+                return;
+            }
+
+            // 2. Verificar si la secuencia está completa y es correcta
+            if (level3UserSequence.length === level3Sequence.length) {
+                deactivateButtons();
+                handleLevel3Success();
+            }
+        }
+
+        function handleLevel3Failure() {
+            const totalTime = stopTimer();
+            
+            // Registrar el tiempo del intento fallido
+            currentRunTimes[3].time = totalTime; 
+            
+            const attemptsLeft = MAX_ATTEMPTS - level3Attempts;
+            
+            const errorMessageElement = document.getElementById('game-error-message');
+            errorMessageElement.innerHTML = `<i class="fas fa-times-circle me-2"></i> ¡Secuencia Incorrecta! (Intentos restantes: ${attemptsLeft})`;
+            errorMessageElement.style.display = 'block';
+            setTimeout(() => { errorMessageElement.style.display = 'none'; }, 2000);
+
+            if (level3Attempts >= MAX_ATTEMPTS) {
+                // AGOTÓ LOS INTENTOS
+                currentRunTimes[3].outcome = "Fallo: Agotó las 3 oportunidades.";
+                currentRunTimes[3].attempts_taken = MAX_ATTEMPTS; // 3 intentos agotados
+                level3Attempts = 0; 
+                endLevel3Run();
+                return;
+            }
+
+            // Aún quedan intentos
+            level3Attempts++;
+            document.getElementById('next-action-text').textContent = `Continuar con Intento ${level3Attempts}`;
+            document.getElementById('next-action-button').onclick = restartGame;
+            document.getElementById('next-action-button').classList.add('btn-danger'); // Resaltar que es un reinicio por fallo
+
+            document.getElementById('feedback-message-text').textContent = `¡Secuencia Fallida!`;
+            document.getElementById('time-message').textContent = `Te quedaste en el paso ${level3UserSequence.length} de ${level3Sequence.length}.`;
+            document.querySelector('#game-feedback button[onclick="restartGame()"]').style.display = 'none'; // Ocultar el botón de "Jugar de Nuevo este Nivel"
+            document.getElementById('game-feedback').style.display = 'block';
+        }
+        
+        function handleLevel3Success() {
+            const totalTime = stopTimer();
+            
+            currentRunTimes[3].time = totalTime;
+            currentRunTimes[3].errors = level3ErrorCount; 
+            currentRunTimes[3].outcome = "Completado con éxito.";
+            currentRunTimes[3].attempts_taken = level3Attempts; // <<-- REGISTRO DE INTENTOS PARA LA IA
+            saveBestTime(3, totalTime);
+            
+            level3Attempts = 0; // Resetear intentos al pasar el nivel
+            
+            document.getElementById('feedback-message-text').textContent = `¡Nivel 3 Completado!`;
+            document.getElementById('time-message').textContent = `Tiempo de finalización: ${formatTime(totalTime)}. Logrado en el Intento #${currentRunTimes[3].attempts_taken}.`;
+            document.getElementById('game-feedback').style.display = 'block';
+
+            // Si Nivel 3 completado, el siguiente paso es la IA
+            document.getElementById('next-action-text').textContent = 'Finalizar y Analizar con IA';
+            document.getElementById('next-action-button').onclick = nextAction;
+        }
+
+        function endLevel3Run() {
+            // Mostrar la pantalla de feedback final (por agotar intentos)
+            document.getElementById('feedback-message-text').textContent = `<i class="fas fa-times-circle me-2 text-danger"></i> ¡Nivel 3 Fallido!`;
+            document.getElementById('time-message').innerHTML = `
+                <p class="h4 text-danger mb-3">Agotaste las ${MAX_ATTEMPTS} Oportunidades.</p>
+                <div class="card p-3 mx-auto" style="max-width: 400px; text-align: left;">
+                    <p class="mb-1"><strong>Nivel 1:</strong> ${formatTime(currentRunTimes[1].time)}</p>
+                    <p class="mb-1"><strong>Nivel 2:</strong> ${formatTime(currentRunTimes[2].time)}</p>
+                    <p class="mb-0 text-danger"><strong>Nivel 3:</strong> Fallo con ${currentRunTimes[3].errors} errores</p>
+                </div>
+            `;
+            
+            document.getElementById('next-action-text').textContent = 'Calificar con IA';
+            document.getElementById('next-action-button').onclick = callAIFinalAnalysis;
+            document.getElementById('next-action-button').classList.remove('btn-danger');
+            
+            const restartBtn = document.querySelector('#game-feedback button[onclick="restartGame()"]');
+            if (restartBtn) restartBtn.style.display = 'none';
+            
+            document.getElementById('game-feedback').style.display = 'block';
+        }
+        
+        function checkGameEnd() {
+            // Esta función se llama al completar L1 o L2
+            document.getElementById('feedback-message-text').textContent = `¡Nivel ${currentLevel} Completado!`;
+            document.getElementById('time-message').textContent = `Tu tiempo: ${formatTime(currentRunTimes[currentLevel].time)} (Errores no críticos: ${currentRunTimes[currentLevel].errors})`;
+            document.getElementById('game-feedback').style.display = 'block';
+        }
+
+
+        // --- LÓGICA DE ANÁLISIS DE IA (Real) ---
+
+        async function callAIFinalAnalysis() {
+            if (!navigator.onLine) {
+                alert('¡Atención! Se requiere conexión a internet para realizar el análisis de la IA.');
+                return;
+            }
+
+            showScreen('ai-analysis-screen');
+            document.getElementById('ai-loading-state').style.display = 'block';
+            document.getElementById('ai-result-state').style.display = 'none';
+
+            const wasLevel3Passed = currentRunTimes[3].outcome.includes("Completado");
+            const attemptsTaken = wasLevel3Passed ? currentRunTimes[3].attempts_taken : MAX_ATTEMPTS;
+            
+            const prompt = `
+                Como analista de atención y concentración, proporciona una retroalimentación pedagógica para un docente de educación especial basándote en la siguiente serie de 3 niveles enfocados en la atención. 
+
+                **Metodología Aplicada:** Este diagnóstico se basa en la **Psicología Cognitiva y Neuropsicología**, evaluando las funciones ejecutivas de atención sostenida, atención selectiva y memoria de trabajo/control inhibitorio.
+
+                **Datos de la Ejecución:**
+                - Nivel 1 (Atención Selectiva/Diferencias): Tiempo: ${formatTime(currentRunTimes[1].time)}. Errores no críticos (clics incorrectos): ${currentRunTimes[1].errors}.
+                - Nivel 2 (Atención Sostenida/Busca el 7 en 50 ítems): Tiempo: ${formatTime(currentRunTimes[2].time)}. Errores (clics en distractores): ${currentRunTimes[2].errors}.
+                - Nivel 3 (Memoria de Trabajo/Secuencia de Manos - 3 Intentos Max): 
+                    - Estado: ${wasLevel3Passed ? 'Completado con éxito' : 'Fallido (Agotó 3 oportunidades)'}.
+                    - **Oportunidades utilizadas para el éxito:** ${attemptsTaken} de ${MAX_ATTEMPTS}.
+                    - Errores totales de secuencia (incluyendo fallos en la secuencia): ${currentRunTimes[3].errors}.
+                    - Tiempo (si completado): ${wasLevel3Passed ? formatTime(currentRunTimes[3].time) : 'N/A'}.
+
+                **Análisis y Recomendaciones (Formato para Docentes):**
+                1.  **Diagnóstico General (Atención Sostenida vs. Selectiva):** Compara la relación entre el tiempo y los errores de Nivel 1 (Selectiva) y Nivel 2 (Sostenida). ¿El estudiante es más eficiente en tareas de escaneo rápido o necesita más tiempo para mantener el foco en la grilla grande?
+                2.  **Análisis del Control Ejecutivo (Nivel 3):** Evalúa el resultado del Nivel 3 y el número de oportunidades utilizadas. Si falló, ¿indica una dificultad significativa en la **memoria de trabajo secuencial** o un desafío en el **control inhibitorio** (no presionar antes de recordar)? Si tuvo éxito, ¿el hecho de haberlo logrado en el intento ${attemptsTaken} sugiere una curva de aprendizaje o un desafío inicial?
+                3.  **Sugerencia de Actividad de Refuerzo No Digital:** Proporciona una recomendación de actividad de concentración fuera de la pantalla (ej. "Tachado de letras" o "Ordenar tarjetas por dos criterios"), directamente relacionada con la mayor debilidad detectada o para progresar si hubo éxito.
+                
+                **Instrucciones de Formato:** El texto debe ser formal, estructurado en párrafos de análisis, y usar negrilla solo para resaltar conceptos clave. Evita el uso de asteriscos para el énfasis.
+            `;
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${GEMINI_API_KEY}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ role: "user", parts: [{ text: prompt }] }]
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.candidates && data.candidates[0].content && data.candidates[0].content.parts[0].text) {
+                    const aiResult = data.candidates[0].content.parts[0].text.replace(/\n/g, '<br>');
+                    document.getElementById('ai-result-content').innerHTML = aiResult;
+                } else {
+                    document.getElementById('ai-result-content').innerHTML = '<p class="text-danger">Error: No se pudo obtener la respuesta de la IA. Intente de nuevo o revise la clave API.</p>';
+                }
+            } catch (error) {
+                console.error("Error al llamar a la API de Gemini:", error);
+                document.getElementById('ai-result-content').innerHTML = `<p class="text-danger">Error de Conexión: ${error.message}</p>`;
+            } finally {
+                document.getElementById('ai-loading-state').style.display = 'none';
+                document.getElementById('ai-result-state').style.display = 'block';
+            }
+        }
+
+
+        // --- INICIALIZACIÓN ---
+        window.onload = function() {
+            loadBestTimes();
+            updateLevelAccess();
+            showScreen('home-screen'); 
+        };
+    </script>
+</body>
+</html>

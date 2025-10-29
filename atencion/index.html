@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juegos de Atención y Concentración | YACHAY TEA</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <style>
+        /* --- VARIABLES Y ESTILOS BASE --- */
+        :root {
+            --azul-docente: #0066CC;
+            --negro: #000000;
+            --blanco: #FFFFFF;
+            --gris-claro: #f4f7f9;
+            --naranja-atencion: #FF9900; /* Color de énfasis para Atención */
+            --color-fondo: #f0f8ff; 
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--gris-claro);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-top: 70px; /* Espacio para el navbar fijo */
+        }
+
+        /* Estilos de encabezado y pie de página */
+        .navbar { 
+            background: var(--azul-docente) !important; 
+            box-shadow: 0 4px 15px rgba(0,102,204,0.3); 
+        }
+        .navbar-brand { 
+            color: var(--blanco) !important; 
+            font-weight: 800; 
+        }
+        .nav-link { 
+            color: var(--blanco) !important; 
+        }
+        .game-header { 
+            background: linear-gradient(90deg, #bbdff8 0%, var(--blanco) 100%);
+            padding: 30px 0;
+            text-align: center;
+            border-bottom: 3px solid var(--naranja-atencion);
+            margin-bottom: 30px;
+        }
+        .game-header h1 { 
+            color: var(--naranja-atencion); 
+            font-weight: 800; 
+        }
+        .module-container {
+            background-color: var(--blanco);
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            padding: 40px;
+            margin-bottom: 50px;
+            flex-grow: 1;
+        }
+        .footer { 
+            background: var(--negro); 
+            color: var(--blanco); 
+            padding: 40px 0 20px 0; 
+            margin-top: auto; 
+        }
+
+        /* Indicador de Conexión (Estilo Copiado) */
+        .status-indicator {
+            position: absolute;
+            top: 50%;
+            right: 15px;
+            transform: translateY(-50%);
+            font-size: 0.9rem;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: 700;
+            z-index: 1060; 
+        }
+        .status-indicator.online { background-color: #28a745; color: var(--blanco); }
+        .status-indicator.offline { background-color: #dc3545; color: var(--blanco); }
+
+        /* Estilos de la lista de actividades */
+        .activity-list {
+            list-style: none;
+            padding: 0;
+            max-width: 600px;
+            margin: 20px auto;
+            text-align: left;
+        }
+        .activity-list li {
+            font-size: 1.2rem;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .activity-list li i {
+            color: var(--naranja-atencion);
+            margin-right: 10px;
+        }
+
+        /* Estilo para el botón de inicio */
+        .btn-start-game {
+            background-color: var(--naranja-atencion);
+            border-color: var(--naranja-atencion);
+            font-weight: 700;
+            padding: 15px 40px;
+            border-radius: 50px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(255,153,0,0.4);
+        }
+        .btn-start-game:hover {
+            background-color: #cc7a00;
+            border-color: #cc7a00;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(255,153,0,0.6);
+        }
+
+        /* Ajuste para pantallas pequeñas (móviles) */
+        @media (max-width: 768px) {
+            .module-container { 
+                padding: 20px; 
+            }
+            .status-indicator {
+                position: static;
+                transform: none;
+                margin: 10px auto;
+                display: block;
+                width: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#home">
+                <i class="fas fa-brain me-2"></i> YACHAY TEA
+            </a>
+            
+            <span id="connection-status" class="status-indicator online">
+                <i class="fas fa-wifi me-1"></i> ONLINE
+            </span>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html">
+                            <i class="fas fa-home me-1"></i>Módulo Principal
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-list me-1"></i>Menú de Juegos
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="game-header">
+        <div class="container">
+            <h1><i class="fas fa-head-side-mask me-2"></i>Atención y Concentración</h1>
+            <p class="lead text-dark mt-2">Ejercicios para mejorar el foco, la atención selectiva y el procesamiento de información.</p>
+        </div>
+    </div>
+
+    <main class="container module-container text-center">
+        
+        <p class="h4 mb-4" style="color: var(--azul-docente);">Este módulo incluye las siguientes actividades:</p>
+
+        <ul class="activity-list">
+            <li><i class="fas fa-route"></i> Laberintos (Seguimiento visual)</li>
+            <li><i class="fas fa-search"></i> Busca las Diferencias (Atención selectiva)</li>
+            <li><i class="fas fa-stream"></i> Figura que Sigue (Secuencias y patrones)</li>
+            <li><i class="fas fa-font"></i> Buscaletras (Atención sostenida y escaneo)</li>
+            <li><i class="fas fa-hand-paper"></i> Secuencia de Manos (Memoria de trabajo e imitación)</li>
+            <li><i class="fas fa-lightbulb"></i> Activación Cerebral (Stroop y doble tarea)</li>
+        </ul>
+        
+        <hr class="my-5">
+        
+        <a href="juego.html" class="btn btn-primary btn-lg btn-start-game">
+            <i class="fas fa-play-circle me-2"></i> Comenzar Juegos de Atención y Concentración
+        </a>
+        
+        <p class="small text-muted mt-4">Al hacer clic, serás redirigido a la pantalla de selección e inicio de actividades.</p>
+        
+    </main>
+
+    <footer class="footer">
+        <div class="container text-center">
+            <div class="footer-text">
+                <p><i class="fas fa-graduation-cap me-2"></i>YACHAY TEA. Plataforma desarrollada para la educación especial.</p>
+                <p class="mb-0 small"><i class="fas fa-satellite-dish me-2"></i>Diseñado para la navegación completamente sin conexión a internet.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // --- LÓGICA DE CONEXIÓN ---
+        function updateConnectionStatus() {
+            const statusElement = document.getElementById('connection-status');
+            if (navigator.onLine) {
+                statusElement.classList.remove('offline');
+                statusElement.classList.add('online');
+                statusElement.innerHTML = '<i class="fas fa-wifi me-1"></i> ONLINE';
+            } else {
+                statusElement.classList.remove('online');
+                statusElement.classList.add('offline');
+                statusElement.innerHTML = '<i class="fas fa-ban me-1"></i> OFFLINE';
+            }
+        }
+
+        window.onload = function() {
+            updateConnectionStatus();
+            window.addEventListener('online', updateConnectionStatus);
+            window.addEventListener('offline', updateConnectionStatus);
+        };
+    </script>
+</body>
+</html>
